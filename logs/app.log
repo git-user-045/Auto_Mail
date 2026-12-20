@@ -1,0 +1,123 @@
+2026-12-04 17:23:37 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:23:37 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:01 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:01 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:01 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:01 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:01 | INFO     | auto_mail.routes.auth | New user registered: newuser@example.com
+2026-12-04 17:25:01 | INFO     | auto_mail.routes.auth | User signed out: newuser@example.com
+2026-12-04 17:25:02 | INFO     | auto_mail.routes.auth | User signed in: newuser@example.com
+2026-12-04 17:25:02 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:02 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:02 | INFO     | auto_mail.data_collection | Loaded CSV 'sales.csv' (1 rows, 3 cols) with encoding=utf-8
+2026-12-04 17:25:02 | INFO     | auto_mail.data_collection | Loaded CSV 'latin1.csv' (1 rows, 2 cols) with encoding=latin-1
+2026-12-04 17:25:03 | INFO     | auto_mail.data_collection | Loaded Excel 'report.xlsx' [sheet=Q1] (1 rows, 2 cols)
+2026-12-04 17:25:03 | INFO     | auto_mail.data_collection | Fetched API data from 'https://api.example.com/sales' (2 rows, 2 cols)
+2026-12-04 17:25:03 | INFO     | auto_mail.email_service | Email submitted to SMTP server smtp.example.com:587
+2026-12-04 17:25:03 | ERROR    | auto_mail.email_service | SMTP authentication failed for host smtp.example.com
+2026-12-04 17:25:04 | INFO     | auto_mail.chart_generator | Generated 3 chart(s) in C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-0\test_chart_and_pdf_generation0\charts
+2026-12-04 17:25:04 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-0\test_chart_and_pdf_generation0\reports\report_20261204_115504_fa3e4342.pdf'
+2026-12-04 17:25:04 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-0\test_large_dataset_pdf_truncat0\report_20261204_115504_c97d30af.pdf'
+2026-12-04 17:25:04 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:04 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:05 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:25:05 | INFO     | auto_mail.data_collection | Loaded CSV 'upload_20261204_115505_1382339d.csv' (4 rows, 4 cols) with encoding=utf-8
+2026-12-04 17:25:05 | INFO     | auto_mail.routes.data_sources | User 1 uploaded csv dataset 'Q1 Sales'
+2026-12-04 17:25:05 | INFO     | auto_mail.chart_generator | Generated 3 chart(s) in C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-0\test_end_to_end_upload_report_0\charts
+2026-12-04 17:25:05 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-0\test_end_to_end_upload_report_0\reports\report_20261204_115505_5b607f58.pdf'
+2026-12-04 17:25:06 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:06 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:06 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:25:06 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:06 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:07 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:25:07 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:07 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:07 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:25:07 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:25:07 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:25:07 | INFO     | auto_mail.scheduler.jobs | Removed job 'report_schedule_1'
+2026-12-04 17:25:25 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:25 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:25 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:25 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:25 | INFO     | auto_mail.routes.auth | New user registered: newuser@example.com
+2026-12-04 17:25:25 | INFO     | auto_mail.routes.auth | User signed out: newuser@example.com
+2026-12-04 17:25:25 | INFO     | auto_mail.routes.auth | User signed in: newuser@example.com
+2026-12-04 17:25:25 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:25 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:25 | INFO     | auto_mail.data_collection | Loaded CSV 'sales.csv' (1 rows, 3 cols) with encoding=utf-8
+2026-12-04 17:25:25 | INFO     | auto_mail.data_collection | Loaded CSV 'latin1.csv' (1 rows, 2 cols) with encoding=latin-1
+2026-12-04 17:25:26 | INFO     | auto_mail.data_collection | Loaded Excel 'report.xlsx' [sheet=Q1] (1 rows, 2 cols)
+2026-12-04 17:25:26 | INFO     | auto_mail.data_collection | Fetched API data from 'https://api.example.com/sales' (2 rows, 2 cols)
+2026-12-04 17:25:26 | INFO     | auto_mail.email_service | Email submitted to SMTP server smtp.example.com:587
+2026-12-04 17:25:26 | ERROR    | auto_mail.email_service | SMTP authentication failed for host smtp.example.com
+2026-12-04 17:25:27 | INFO     | auto_mail.chart_generator | Generated 3 chart(s) in C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-1\test_chart_and_pdf_generation0\charts
+2026-12-04 17:25:27 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-1\test_chart_and_pdf_generation0\reports\report_20261204_115527_162781a6.pdf'
+2026-12-04 17:25:27 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-1\test_large_dataset_pdf_truncat0\report_20261204_115527_817abc5b.pdf'
+2026-12-04 17:25:27 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:27 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:27 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:25:27 | INFO     | auto_mail.data_collection | Loaded CSV 'upload_20261204_115527_f44a98bd.csv' (4 rows, 4 cols) with encoding=utf-8
+2026-12-04 17:25:27 | INFO     | auto_mail.routes.data_sources | User 1 uploaded csv dataset 'Q1 Sales'
+2026-12-04 17:25:28 | INFO     | auto_mail.chart_generator | Generated 3 chart(s) in C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-1\test_end_to_end_upload_report_0\charts
+2026-12-04 17:25:28 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-1\test_end_to_end_upload_report_0\reports\report_20261204_115528_41f021bf.pdf'
+2026-12-04 17:25:28 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:28 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:29 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:25:29 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:29 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:29 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:25:30 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:25:30 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:25:30 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:25:30 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:25:30 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:25:30 | INFO     | auto_mail.scheduler.jobs | Removed job 'report_schedule_1'
+2026-12-04 17:26:47 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:26:47 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:26:47 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:26:47 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:26:47 | INFO     | auto_mail.routes.auth | New user registered: newuser@example.com
+2026-12-04 17:26:48 | INFO     | auto_mail.routes.auth | User signed out: newuser@example.com
+2026-12-04 17:26:48 | INFO     | auto_mail.routes.auth | User signed in: newuser@example.com
+2026-12-04 17:26:48 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:26:48 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:26:48 | INFO     | auto_mail.data_collection | Loaded CSV 'sales.csv' (1 rows, 3 cols) with encoding=utf-8
+2026-12-04 17:26:48 | INFO     | auto_mail.data_collection | Loaded CSV 'latin1.csv' (1 rows, 2 cols) with encoding=latin-1
+2026-12-04 17:26:49 | INFO     | auto_mail.data_collection | Loaded Excel 'report.xlsx' [sheet=Q1] (1 rows, 2 cols)
+2026-12-04 17:26:49 | INFO     | auto_mail.data_collection | Fetched API data from 'https://api.example.com/sales' (2 rows, 2 cols)
+2026-12-04 17:26:49 | INFO     | auto_mail.email_service | Email submitted to SMTP server smtp.example.com:587
+2026-12-04 17:26:49 | ERROR    | auto_mail.email_service | SMTP authentication failed for host smtp.example.com
+2026-12-04 17:26:49 | INFO     | auto_mail.chart_generator | Generated 3 chart(s) in C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-2\test_chart_and_pdf_generation0\charts
+2026-12-04 17:26:50 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-2\test_chart_and_pdf_generation0\reports\report_20261204_115649_da02a156.pdf'
+2026-12-04 17:26:50 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-2\test_large_dataset_pdf_truncat0\report_20261204_115650_704d02e2.pdf'
+2026-12-04 17:26:50 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:26:50 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:26:50 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:26:50 | INFO     | auto_mail.data_collection | Loaded CSV 'upload_20261204_115650_f2814eb5.csv' (4 rows, 4 cols) with encoding=utf-8
+2026-12-04 17:26:50 | INFO     | auto_mail.routes.data_sources | User 1 uploaded csv dataset 'Q1 Sales'
+2026-12-04 17:26:51 | INFO     | auto_mail.chart_generator | Generated 3 chart(s) in C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-2\test_end_to_end_upload_report_0\charts
+2026-12-04 17:26:51 | INFO     | auto_mail.pdf_generator | Generated PDF report 'C:\Users\Win_10\AppData\Local\Temp\pytest-of-Win_10\pytest-2\test_end_to_end_upload_report_0\reports\report_20261204_115651_b319c854.pdf'
+2026-12-04 17:26:51 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:26:51 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:26:52 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:26:52 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:26:52 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:26:52 | INFO     | auto_mail.routes.auth | User signed in: alice@example.com
+2026-12-04 17:26:52 | INFO     | auto_mail.scheduler | Scheduler disabled by configuration.
+2026-12-04 17:26:52 | INFO     | auto_mail | Automated Email Reporter initialized (env=testing)
+2026-12-04 17:26:52 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:26:52 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:26:52 | INFO     | auto_mail.scheduler.jobs | Synced job 'report_schedule_1' (next_run=2026-12-05 07:00:00+00:00)
+2026-12-04 17:26:52 | INFO     | auto_mail.scheduler.jobs | Removed job 'report_schedule_1'
+2026-12-04 18:00:18 | INFO     | auto_mail | Automated Email Reporter initialized (env=development)
+2026-12-04 18:00:25 | INFO     | auto_mail.email_service | Email submitted to SMTP server smtp.gmail.com:587
+2026-12-04 22:37:11 | INFO     | auto_mail | Automated Email Reporter initialized (env=development)
+2026-12-04 22:37:18 | INFO     | auto_mail.scheduler | APScheduler started with SQLAlchemyJobStore.
+2026-12-04 22:37:18 | INFO     | auto_mail | Automated Email Reporter initialized (env=development)
+2026-12-04 22:40:52 | INFO     | auto_mail.routes.auth | New user registered: abhisekhkumarroy45@gmail.com
+2026-12-20 09:25:25 | INFO     | auto_mail | Automated Email Reporter initialized (env=development)
+2026-12-20 09:25:31 | INFO     | auto_mail.scheduler | APScheduler started with SQLAlchemyJobStore.
+2026-12-20 09:25:31 | INFO     | auto_mail | Automated Email Reporter initialized (env=development)
+2026-12-20 09:27:44 | INFO     | auto_mail.routes.auth | User signed in: abhisekhkumarroy45@gmail.com
