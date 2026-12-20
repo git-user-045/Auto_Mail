@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Reports — Automated Email Reporter{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-5">
+    <div class="surface-card h-100">
+      <div class="card-header"><i class="bi bi-plus-circle me-2 text-primary"></i>Create Report Configuration</div>
+      <div class="p-3">
+        <form method="POST" action="{{ url_for('reports.create') }}" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Report Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g., Monthly Sales Performance" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Data Source</label>
+            <select name="data_source_id" class="form-select" required>
+              <option value="">Select a dataset...</option>
+              {% for ds in sources %}
+              <option value="{{ ds.id }}">{{ ds.name }} ({{ ds.row_count }} rows)</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Reporting Period</label>
+            <input type="text" name="reporting_period" class="form-control" value="All Available Data" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Description (optional)</label>
+            <textarea name="description" class="form-control" rows="2" placeholder="Executive overview and KPIs"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold d-block">Charts to Include</label>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" name="chart_types" value="bar" checked id="chBar">
+              <label class="form-check-label small" for="chBar">Bar</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" name="chart_types" value="pie" checked id="chPie">
+              <label class="form-check-label small" for="chPie">Pie</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" name="chart_types" value="line" checked id="chLine">
+              <label class="form-check-label small" for="chLine">Line</label>
+            </div>
+          </div>
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" name="include_tables" value="1" checked id="incTables">
+            <label class="form-check-label small" for="incTables">Include detailed data sample table in PDF</label>
+          </div>
+          <button type="submit" class="btn btn-primary" {% if not sources %}disabled{% endif %}>Save Report Configuration</button>
+          {% if not sources %}<div class="small text-muted mt-2">Upload a dataset first to create a report.</div>{% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="surface-card h-100">
+      <div class="card-header">Configured Reports</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Report Title</th>
+              <th>Dataset</th>
+              <th>Period</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reports %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ r.title }}</div>
+                <div class="small text-muted">{{ r.description[:60] }}</div>
+              </td>
+              <td class="small">{{ r.data_source.name if r.data_source else 'N/A' }}</td>
+              <td class="small">{{ r.reporting_period }}</td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-primary me-1" onclick="openGenerateModal({{ r.id }}, '{{ r.title|e }}')">
+                  <i class="bi bi-play-fill"></i> Generate / Send
+                </button>
+                <form method="POST" action="{{ url_for('reports.delete', report_id=r.id) }}" class="d-inline" onsubmit="return confirm('Delete this report configuration?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No report configurations yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="surface-card">
+  <div class="card-header">Recent Generated PDFs</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Report</th>
+          <th>Status</th>
+          <th>Email Status</th>
+          <th>PDF Filename</th>
+          <th>Generated At</th>
+          <th class="text-end">Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ex in recent_executions %}
+        <tr>
+          <td class="fw-medium">{{ ex.report.title if ex.report else 'Deleted' }}</td>
+          <td>
+            <span class="badge bg-{{ 'success' if ex.status == 'success' else ('warning' if ex.status == 'partial_failure' else 'danger') }}-subtle text-{{ 'success' if ex.status == 'success' else ('warning' if ex.status == 'partial_failure' else 'danger') }}">
+              {{ ex.status }}
+            </span>
+          </td>
+          <td class="small">{{ ex.email_status }}</td>
+          <td class="small text-muted">{{ ex.pdf_filename or '—' }}</td>
+          <td class="small text-muted">{{ ex.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            {% if ex.pdf_filename %}
+            <a href="{{ url_for('reports.download_pdf', exec_id=ex.id) }}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-download"></i> PDF
+            </a>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No generated PDFs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Generate & Send Modal -->
+<div class="modal fade" id="generateModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="generateForm" method="POST" data-loading class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h5 class="modal-title" id="generateModalTitle">Generate Report</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-check form-switch mb-3">
+          <input class="form-check-input" type="checkbox" id="sendEmailSwitch" name="send_email" value="1">
+          <label class="form-check-label fw-semibold" for="sendEmailSwitch">Send PDF via Email after generation</label>
+        </div>
+        <div id="emailOptions" class="d-none">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Custom Email Subject (optional)</label>
+            <input type="text" name="subject" class="form-control" placeholder="Defaults to Report Title (Period)">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold">Select Recipients</label>
+            {% if recipients %}
+              <div class="border rounded p-2" style="max-height: 160px; overflow-y: auto;">
+                {% for rec in recipients %}
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="recipient_ids" value="{{ rec.id }}" id="rec_{{ rec.id }}">
+                  <label class="form-check-label small" for="rec_{{ rec.id }}">{{ rec.name }} ({{ rec.email }})</label>
+                </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="small text-warning">No active recipients found. <a href="{{ url_for('recipients.index') }}">Add recipients</a> first.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-gear-fill me-1"></i> Run Report</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const sendSwitch = document.getElementById("sendEmailSwitch");
+const emailOpts = document.getElementById("emailOptions");
+if (sendSwitch) {
+  sendSwitch.addEventListener("change", () => {
+    emailOpts.classList.toggle("d-none", !sendSwitch.checked);
+  });
+}
+function openGenerateModal(reportId, title) {
+  document.getElementById("generateForm").action = `/reports/${reportId}/generate`;
+  document.getElementById("generateModalTitle").textContent = `Generate: ${title}`;
+  new bootstrap.Modal(document.getElementById("generateModal")).show();
+}
+</script>
+{% endblock %}

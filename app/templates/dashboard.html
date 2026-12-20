@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Automated Email Reporter{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div>
+        <div class="text-muted small fw-medium">Reports Generated</div>
+        <div class="fs-3 fw-bold mt-1">{{ metrics.total_reports_generated }}</div>
+      </div>
+      <div class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-file-earmark-pdf"></i></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div>
+        <div class="text-muted small fw-medium">Emails Submitted</div>
+        <div class="fs-3 fw-bold mt-1">{{ metrics.total_emails_submitted }}</div>
+      </div>
+      <div class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-send-check"></i></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div>
+        <div class="text-muted small fw-medium">Active Schedules</div>
+        <div class="fs-3 fw-bold mt-1">{{ metrics.active_schedules }}</div>
+      </div>
+      <div class="kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-calendar-event"></i></div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex align-items-center justify-content-between">
+      <div>
+        <div class="text-muted small fw-medium">Datasets Uploaded</div>
+        <div class="fs-3 fw-bold mt-1">{{ metrics.total_datasets }}</div>
+      </div>
+      <div class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-database-check"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-8">
+    <div class="surface-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-bar-chart-line me-2 text-primary"></i>7-Day Reporting Activity</span>
+      </div>
+      <div class="p-3">
+        <canvas id="activityChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="surface-card h-100">
+      <div class="card-header"><i class="bi bi-lightning-charge me-2 text-primary"></i>Quick Actions</div>
+      <div class="p-3 d-grid gap-2">
+        <a href="{{ url_for('data_sources.index') }}" class="btn btn-outline-primary text-start">
+          <i class="bi bi-cloud-upload me-2"></i> Upload CSV / Excel Dataset
+        </a>
+        <a href="{{ url_for('reports.index') }}" class="btn btn-outline-primary text-start">
+          <i class="bi bi-file-earmark-plus me-2"></i> Configure & Generate Report
+        </a>
+        <a href="{{ url_for('recipients.index') }}" class="btn btn-outline-primary text-start">
+          <i class="bi bi-person-plus me-2"></i> Manage Recipients ({{ metrics.total_recipients }})
+        </a>
+        <a href="{{ url_for('schedules.index') }}" class="btn btn-outline-primary text-start">
+          <i class="bi bi-clock me-2"></i> Create Automated Schedule
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="surface-card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Recent Executions</span>
+        <a href="{{ url_for('history.index') }}" class="btn btn-sm btn-link text-decoration-none">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Report</th>
+              <th>Trigger</th>
+              <th>Status</th>
+              <th>Email</th>
+              <th>Started</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ex in metrics.recent_executions %}
+            <tr>
+              <td class="fw-medium">{{ ex.report.title if ex.report else 'Deleted Report' }}</td>
+              <td><span class="badge bg-light text-dark border">{{ ex.trigger_type }}</span></td>
+              <td>
+                {% if ex.status == 'success' %}
+                  <span class="badge bg-success-subtle text-success">Success</span>
+                {% elif ex.status == 'partial_failure' %}
+                  <span class="badge bg-warning-subtle text-warning">Partial</span>
+                {% else %}
+                  <span class="badge bg-danger-subtle text-danger">{{ ex.status }}</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ ex.email_status }}</td>
+              <td class="small text-muted">{{ ex.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No report executions yet. Upload a dataset and generate your first report.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="surface-card h-100">
+      <div class="card-header">Recent Failures & Warnings</div>
+      <div class="p-3">
+        {% if metrics.recent_failures %}
+          <div class="list-group list-group-flush">
+            {% for fail in metrics.recent_failures %}
+            <div class="list-group-item px-0">
+              <div class="d-flex justify-content-between">
+                <strong class="small">{{ fail.report.title if fail.report else 'Report' }}</strong>
+                <span class="small text-muted">{{ fail.started_at.strftime('%m-%d %H:%M') }}</span>
+              </div>
+              <div class="small text-danger mt-1">{{ fail.error_message or 'Execution error' }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-check-circle text-success fs-3 d-block mb-2"></i>
+            No recent failures recorded.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const chartData = {{ metrics.activity_chart | tojson }};
+const ctx = document.getElementById("activityChart");
+if (ctx) {
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: chartData.labels,
+      datasets: [
+        { label: "Successful", data: chartData.success, backgroundColor: "#4F46E5", borderRadius: 4 },
+        { label: "Failed / Partial", data: chartData.failures, backgroundColor: "#EF4444", borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom" } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+}
+</script>
+{% endblock %}

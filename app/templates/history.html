@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Execution History — Automated Email Reporter{% endblock %}
+{% block page_title %}Execution History{% endblock %}
+
+{% block content %}
+<div class="surface-card mb-3">
+  <div class="p-3">
+    <form method="GET" action="{{ url_for('history.index') }}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold">Search Report Title</label>
+        <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search by report name...">
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          <option value="success" {% if status_filter == 'success' %}selected{% endif %}>Success</option>
+          <option value="partial_failure" {% if status_filter == 'partial_failure' %}selected{% endif %}>Partial Failure</option>
+          <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small fw-semibold">Trigger</label>
+        <select name="trigger_type" class="form-select form-select-sm">
+          <option value="">All Triggers</option>
+          <option value="manual" {% if trigger_filter == 'manual' %}selected{% endif %}>Manual</option>
+          <option value="scheduled" {% if trigger_filter == 'scheduled' %}selected{% endif %}>Scheduled</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-primary w-100">Filter</button>
+        <a href="{{ url_for('history.index') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="surface-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Report</th>
+          <th>Date & Time</th>
+          <th>Trigger</th>
+          <th>Status</th>
+          <th>Email</th>
+          <th>PDF</th>
+          <th class="text-end">Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ex in executions %}
+        <tr>
+          <td class="fw-semibold">{{ ex.report.title if ex.report else 'Deleted Report' }}</td>
+          <td class="small text-muted">{{ ex.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td><span class="badge bg-light text-dark border">{{ ex.trigger_type }}</span></td>
+          <td>
+            {% if ex.status == 'success' %}
+              <span class="badge bg-success-subtle text-success">Success</span>
+            {% elif ex.status == 'partial_failure' %}
+              <span class="badge bg-warning-subtle text-warning">Partial Failure</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger">{{ ex.status }}</span>
+            {% endif %}
+          </td>
+          <td class="small">{{ ex.email_status }}</td>
+          <td class="small">
+            {% if ex.pdf_filename %}
+              <a href="{{ url_for('reports.download_pdf', exec_id=ex.id) }}" class="text-decoration-none"><i class="bi bi-file-pdf text-danger"></i> Download</a>
+            {% else %}—{% endif %}
+          </td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="showExecDetail({{ ex.id }})">
+              <i class="bi bi-info-circle"></i>
+            </button>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No execution records match your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pagination.pages > 1 %}
+  <div class="p-3 border-top d-flex justify-content-between align-items-center">
+    <div class="small text-muted">Page {{ pagination.page }} of {{ pagination.pages }} ({{ pagination.total }} records)</div>
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if pagination.has_prev %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('history.index', page=pagination.prev_num, status=status_filter, trigger_type=trigger_filter, q=search) }}">Prev</a></li>
+        {% endif %}
+        {% if pagination.has_next %}
+        <li class="page-item"><a class="page-link" href="{{ url_for('history.index', page=pagination.next_num, status=status_filter, trigger_type=trigger_filter, q=search) }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="execDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Execution Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="execDetailBody">Loading...</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function showExecDetail(id) {
+  const modal = new bootstrap.Modal(document.getElementById("execDetailModal"));
+  const body = document.getElementById("execDetailBody");
+  body.innerHTML = "Loading...";
+  modal.show();
+  const res = await fetch(`/history/${id}`);
+  if (!res.ok) { body.innerHTML = "Failed to load details."; return; }
+  const d = await res.json();
+  body.innerHTML = `
+    <dl class="row small mb-0">
+      <dt class="col-sm-4">Report</dt><dd class="col-sm-8">${d.report_title}</dd>
+      <dt class="col-sm-4">Status</dt><dd class="col-sm-8">${d.status}</dd>
+      <dt class="col-sm-4">Email Status</dt><dd class="col-sm-8">${d.email_status}</dd>
+      <dt class="col-sm-4">Recipients</dt><dd class="col-sm-8">${d.recipients.length ? d.recipients.join(", ") : "None"}</dd>
+      <dt class="col-sm-4">PDF File</dt><dd class="col-sm-8">${d.pdf_filename || "N/A"}</dd>
+      <dt class="col-sm-4">Error Message</dt><dd class="col-sm-8 text-danger">${d.error_message || "None"}</dd>
+    </dl>`;
+}
+</script>
+{% endblock %}

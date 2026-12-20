@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Automated Email Reporter{% endblock %}
+
+{% block auth_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-2" style="width: 48px; height: 48px;">
+        <i class="bi bi-envelope-paper-fill fs-4"></i>
+      </div>
+      <h1 class="h4 fw-bold mb-1">Welcome Back</h1>
+      <p class="text-muted small mb-0">Sign in to Automated Email Reporter</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" data-loading>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label for="email" class="form-label small fw-semibold">Email Address</label>
+        <input type="email" class="form-control" id="email" name="email" placeholder="you@company.com" required autofocus>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label small fw-semibold">Password</label>
+        <div class="input-group">
+          <input type="password" class="form-control" id="password" name="password" placeholder="Enter your password" required>
+          <button class="btn btn-outline-secondary" type="button" data-toggle-password="password" aria-label="Toggle password visibility">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="remember" name="remember">
+        <label class="form-check-label small text-muted" for="remember">Keep me signed in</label>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Sign In</button>
+    </form>
+
+    <div class="text-center mt-4 small text-muted">
+      Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-decoration-none fw-semibold">Create Account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

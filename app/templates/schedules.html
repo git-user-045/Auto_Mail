@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}Schedules — Automated Email Reporter{% endblock %}
+{% block page_title %}Automated Schedules{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="surface-card">
+      <div class="card-header"><i class="bi bi-calendar-plus me-2 text-primary"></i>Create Schedule</div>
+      <div class="p-3">
+        <form method="POST" action="{{ url_for('schedules.create') }}" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Schedule Name</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g., Monday Morning Sales Digest" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Report</label>
+            <select name="report_id" class="form-select" required>
+              <option value="">Select report...</option>
+              {% for r in reports %}
+              <option value="{{ r.id }}">{{ r.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Frequency</label>
+              <select name="frequency" id="schedFreq" class="form-select" onchange="toggleFreqFields()">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Time (24h)</label>
+              <input type="time" name="run_time" class="form-control" value="08:00" required>
+            </div>
+          </div>
+
+          <div class="mb-3 d-none" id="weeklyField">
+            <label class="form-label small fw-semibold">Day of Week</label>
+            <select name="day_of_week" class="form-select">
+              <option value="0">Monday</option>
+              <option value="1">Tuesday</option>
+              <option value="2">Wednesday</option>
+              <option value="3">Thursday</option>
+              <option value="4">Friday</option>
+              <option value="5">Saturday</option>
+              <option value="6">Sunday</option>
+            </select>
+          </div>
+
+          <div class="mb-3 d-none" id="monthlyField">
+            <label class="form-label small fw-semibold">Day of Month (1–28)</label>
+            <input type="number" name="day_of_month" class="form-control" min="1" max="28" value="1">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Time Zone</label>
+            <select name="timezone" class="form-select">
+              {% for tz in timezones %}
+              <option value="{{ tz }}" {% if tz == current_user.timezone %}selected{% endif %}>{{ tz }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Recipients</label>
+            {% if recipients %}
+            <div class="border rounded p-2" style="max-height: 140px; overflow-y: auto;">
+              {% for rec in recipients %}
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="recipient_ids" value="{{ rec.id }}" id="srec_{{ rec.id }}">
+                <label class="form-check-label small" for="srec_{{ rec.id }}">{{ rec.name }} ({{ rec.email }})</label>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="small text-muted">No active recipients configured.</div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100" {% if not reports %}disabled{% endif %}>Create Schedule</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="surface-card">
+      <div class="card-header">Configured Schedules</div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Schedule</th>
+              <th>Frequency</th>
+              <th>Next Run</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in schedules %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ s.name }}</div>
+                <div class="small text-muted">{{ s.report.title if s.report else 'Deleted Report' }} &middot; {{ s.timezone }}</div>
+              </td>
+              <td class="small text-capitalize">{{ s.frequency }} at {{ s.run_time }}</td>
+              <td class="small text-muted">
+                {{ s.next_run_at.strftime('%Y-%m-%d %H:%M') if s.next_run_at else 'Paused' }}
+              </td>
+              <td>
+                {% if s.is_active %}
+                  <span class="badge bg-success-subtle text-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary">Paused</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <form method="POST" action="{{ url_for('schedules.toggle', sched_id=s.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-{{ 'warning' if s.is_active else 'success' }} me-1" title="{{ 'Pause' if s.is_active else 'Resume' }}">
+                    <i class="bi bi-{{ 'pause-fill' if s.is_active else 'play-fill' }}"></i>
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('schedules.delete', sched_id=s.id) }}" class="d-inline" onsubmit="return confirm('Delete this schedule?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No schedules configured yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleFreqFields() {
+  const freq = document.getElementById("schedFreq").value;
+  document.getElementById("weeklyField").classList.toggle("d-none", freq !== "weekly");
+  document.getElementById("monthlyField").classList.toggle("d-none", freq !== "monthly");
+}
+</script>
+{% endblock %}

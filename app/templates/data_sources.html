@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Data Sources — Automated Email Reporter{% endblock %}
+{% block page_title %}Data Sources{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="surface-card h-100">
+      <div class="card-header"><i class="bi bi-file-earmark-spreadsheet me-2 text-primary"></i>Upload CSV or Excel File</div>
+      <div class="p-3">
+        <form method="POST" action="{{ url_for('data_sources.upload') }}" enctype="multipart/form-data" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Dataset Name (optional)</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g., Q4 Regional Sales">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">File (.csv or .xlsx, max 16 MB)</label>
+            <input type="file" name="file" class="form-control" accept=".csv,.xlsx" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Excel Worksheet Name (optional, for .xlsx)</label>
+            <input type="text" name="sheet_name" class="form-control" placeholder="Leave blank for first worksheet">
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-upload me-1"></i> Upload & Process</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="surface-card h-100">
+      <div class="card-header"><i class="bi bi-cloud-download me-2 text-primary"></i>Import from External REST API</div>
+      <div class="p-3">
+        <form method="POST" action="{{ url_for('data_sources.api_import') }}" data-loading>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Dataset Name</label>
+            <input type="text" name="name" class="form-control" placeholder="e.g., Live Sales API Feed" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">API Endpoint URL (JSON)</label>
+            <input type="url" name="api_url" class="form-control" placeholder="https://api.example.com/v1/sales" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-5">
+              <input type="text" name="header_key" class="form-control" placeholder="Header (e.g. Authorization)">
+            </div>
+            <div class="col-7">
+              <input type="password" name="header_value" class="form-control" placeholder="Header Value (optional)">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-outline-primary"><i class="bi bi-cloud-arrow-down me-1"></i> Fetch & Process</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="surface-card">
+  <div class="card-header">Uploaded & Connected Datasets</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Rows / Cols</th>
+          <th>Validation</th>
+          <th>Created</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ds in sources %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ ds.name }}</div>
+            <div class="small text-muted text-truncate" style="max-width: 240px;">
+              {{ ds.original_filename or ds.api_url or '' }}
+              {% if ds.sheet_name %}(Sheet: {{ ds.sheet_name }}){% endif %}
+            </div>
+          </td>
+          <td><span class="badge bg-light text-dark border text-uppercase">{{ ds.source_type }}</span></td>
+          <td class="small">{{ ds.row_count }} rows &times; {{ ds.column_count }} cols</td>
+          <td>
+            {% if ds.validation_status == 'valid' %}
+              <span class="badge bg-success-subtle text-success">Valid</span>
+            {% elif ds.validation_status == 'warning' %}
+              <span class="badge bg-warning-subtle text-warning">Cleaned / Warnings</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger">{{ ds.validation_status }}</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ ds.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-outline-secondary me-1" onclick="previewSource({{ ds.id }})">
+              <i class="bi bi-eye"></i> Preview
+            </button>
+            <form method="POST" action="{{ url_for('data_sources.delete', source_id=ds.id) }}" class="d-inline" onsubmit="return confirm('Delete this dataset and its associated reports?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No datasets uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="previewTitle">Dataset Preview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="previewSummary" class="mb-3"></div>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered" id="previewTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function previewSource(id) {
+  const modal = new bootstrap.Modal(document.getElementById("previewModal"));
+  document.getElementById("previewTitle").textContent = "Loading dataset...";
+  document.getElementById("previewSummary").innerHTML = "";
+  document.getElementById("previewTable").innerHTML = "";
+  modal.show();
+
+  const res = await fetch(`/data-sources/${id}/preview`);
+  if (!res.ok) {
+    document.getElementById("previewTitle").textContent = "Failed to load preview";
+    return;
+  }
+  const data = await res.json();
+  document.getElementById("previewTitle").textContent = `${data.name} (${data.row_count} rows, ${data.column_count} cols)`;
+
+  const rules = (data.cleaning && data.cleaning.rules_applied) ? data.cleaning.rules_applied : [];
+  const issues = (data.validation && data.validation.issues) ? data.validation.issues : [];
+  document.getElementById("previewSummary").innerHTML = `
+    <div class="row g-2">
+      <div class="col-md-6"><div class="p-2 bg-light rounded small"><strong>Validation Notes:</strong><br>${issues.length ? issues.join("<br>") : "No issues detected."}</div></div>
+      <div class="col-md-6"><div class="p-2 bg-light rounded small"><strong>Cleaning Rules Applied:</strong><br>${rules.length ? rules.join("<br>") : "None."}</div></div>
+    </div>`;
+
+  let html = "<thead><tr>" + data.columns.map(c => `<th>${c}</th>`).join("") + "</tr></thead><tbody>";
+  for (const r of data.rows) {
+    html += "<tr>" + r.map(cell => `<td>${cell}</td>`).join("") + "</tr>";
+  }
+  html += "</tbody>";
+  document.getElementById("previewTable").innerHTML = html;
+}
+</script>
+{% endblock %}
